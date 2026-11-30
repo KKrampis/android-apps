@@ -89,8 +89,6 @@ shows a warning on the run. See [`clipharbor/README.md`](clipharbor/README.md#si
 
 ## License
 
-Copyright (C) 2026 KKrampis
-
 This repository and every app in it are free software, licensed under the
 [GNU General Public License v3.0](LICENSE). You can redistribute and modify them under the
 terms of that license. Each app folder carries its own copy of the license as well.
