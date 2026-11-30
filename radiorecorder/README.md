@@ -106,3 +106,14 @@ Locally: Android Studio, or `./gradlew assembleRelease` with JDK 17 and the Andr
 
 Signing works the same as the other apps in this repository: see
 [`clipharbor/README.md`](../clipharbor/README.md#signing).
+
+## License
+
+Licensed under the [GNU General Public License v3.0](LICENSE), like the rest of this repository.
+
+## Disclaimer
+
+This app is made for educational and hobbyist purposes only. It is provided "as is", without
+warranty of any kind, express or implied, and the authors are not liable for any damages arising
+from its use. It is not affiliated with or endorsed by any of the services it connects to. See the
+[top-level README](../README.md#disclaimer) for the full disclaimer.

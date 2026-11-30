@@ -110,3 +110,14 @@ debug-signed build once before installing the first release-signed one.
   bumping the NewPipeExtractor version in `app/build.gradle.kts` to the latest release.
 - Age-restricted videos need a login and are not supported.
 - Downloading may be against YouTube's terms for some content. Download only what you have the right to keep.
+
+## License
+
+Licensed under the [GNU General Public License v3.0](LICENSE), like the rest of this repository.
+
+## Disclaimer
+
+This app is made for educational and hobbyist purposes only. It is provided "as is", without
+warranty of any kind, express or implied, and the authors are not liable for any damages arising
+from its use. It is not affiliated with or endorsed by any of the services it connects to. See the
+[top-level README](../README.md#disclaimer) for the full disclaimer.

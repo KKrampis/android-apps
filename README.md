@@ -86,3 +86,21 @@ All apps read the same four repository secrets (Settings → Secrets and variabl
 
 If they are missing, the workflow still builds and signs the APK with a debug key and
 shows a warning on the run. See [`clipharbor/README.md`](clipharbor/README.md#signing) for how to make the keystore.
+
+## License
+
+Copyright (C) 2026 KKrampis
+
+This repository and every app in it are free software, licensed under the
+[GNU General Public License v3.0](LICENSE). You can redistribute and modify them under the
+terms of that license. Each app folder carries its own copy of the license as well.
+
+## Disclaimer
+
+These apps are made for educational and hobbyist purposes only. They are provided "as is",
+without warranty of any kind, express or implied, including but not limited to the warranties
+of merchantability, fitness for a particular purpose and non-infringement. In no event shall the
+authors be liable for any claim, damages or other liability arising from the use of this
+software. They are not affiliated with or endorsed by any of the services they connect to, and
+you are responsible for using them in line with those services' terms and the law where you live.
+Nothing in StockVault is financial advice.

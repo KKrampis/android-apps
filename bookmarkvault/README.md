@@ -42,3 +42,14 @@ publish a GitHub release tagged `bookmarkvault-v1.0.<run number>`.
 Locally: `cd bookmarkvault && ./gradlew test assembleDebug` (needs JDK 17 and the Android SDK).
 
 Signing uses the same four repository secrets as the other apps; see the top-level README.
+
+## License
+
+Licensed under the [GNU General Public License v3.0](LICENSE), like the rest of this repository.
+
+## Disclaimer
+
+This app is made for educational and hobbyist purposes only. It is provided "as is", without
+warranty of any kind, express or implied, and the authors are not liable for any damages arising
+from its use. It is not affiliated with or endorsed by any of the services it connects to. See the
+[top-level README](../README.md#disclaimer) for the full disclaimer.

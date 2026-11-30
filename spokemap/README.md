@@ -38,3 +38,14 @@ There is no backend of its own.
 The [workflow](../.github/workflows/spokemap.yml) builds the APK on every push that touches
 `spokemap/` and publishes a release from `main`. Signing uses the same repository secrets as
 the other apps (see the top-level README).
+
+## License
+
+Licensed under the [GNU General Public License v3.0](LICENSE), like the rest of this repository.
+
+## Disclaimer
+
+This app is made for educational and hobbyist purposes only. It is provided "as is", without
+warranty of any kind, express or implied, and the authors are not liable for any damages arising
+from its use. It is not affiliated with or endorsed by any of the services it connects to. See the
+[top-level README](../README.md#disclaimer) for the full disclaimer.
