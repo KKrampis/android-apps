@@ -111,17 +111,13 @@ debug-signed build once before installing the first release-signed one.
 - Age-restricted videos need a login and are not supported.
 - Downloading may be against YouTube's terms for some content. Download only what you have the right to keep.
 
-## License and disclaimer
+## License
 
-Copyright © 2026 KKrampis
+Licensed under the [GNU General Public License v3.0](LICENSE), like the rest of this repository.
 
-This app is free software: you can redistribute it and/or modify it under the terms of the GNU
-General Public License as published by the Free Software Foundation, either version 3 of the
-License, or (at your option) any later version. See [LICENSE](LICENSE) for the full text.
+## Disclaimer
 
-**Disclaimer.** This software is provided for educational and hobbyist purposes only. It is
-provided "as is", without warranty of any kind, express or implied, including but not limited
-to the warranties of merchantability and fitness for a particular purpose. In no event shall the
-authors be liable for any claim, damages or other liability arising from its use. You are
-responsible for using it in line with the laws, copyrights and terms of service that apply to
-you and to the content and services you use it with.
+This app is made for educational and hobbyist purposes only. It is provided "as is", without
+warranty of any kind, express or implied, and the authors are not liable for any damages arising
+from its use. It is not affiliated with or endorsed by any of the services it connects to. See the
+[top-level README](../README.md#disclaimer) for the full disclaimer.

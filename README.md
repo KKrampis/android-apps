@@ -87,17 +87,20 @@ All apps read the same four repository secrets (Settings → Secrets and variabl
 If they are missing, the workflow still builds and signs the APK with a debug key and
 shows a warning on the run. See [`clipharbor/README.md`](clipharbor/README.md#signing) for how to make the keystore.
 
-## License and disclaimer
+## License
 
-Copyright © 2026 KKrampis
+Copyright (C) 2026 KKrampis
 
-Every app in this repository is free software: you can redistribute it and/or modify it under the terms of the GNU
-General Public License as published by the Free Software Foundation, either version 3 of the
-License, or (at your option) any later version. See [LICENSE](LICENSE) for the full text.
+This repository and every app in it are free software, licensed under the
+[GNU General Public License v3.0](LICENSE). You can redistribute and modify them under the
+terms of that license. Each app folder carries its own copy of the license as well.
 
-**Disclaimer.** This software is provided for educational and hobbyist purposes only. It is
-provided "as is", without warranty of any kind, express or implied, including but not limited
-to the warranties of merchantability and fitness for a particular purpose. In no event shall the
-authors be liable for any claim, damages or other liability arising from its use. You are
-responsible for using it in line with the laws, copyrights and terms of service that apply to
-you and to the content and services you use it with.
+## Disclaimer
+
+These apps are made for educational and hobbyist purposes only. They are provided "as is",
+without warranty of any kind, express or implied, including but not limited to the warranties
+of merchantability, fitness for a particular purpose and non-infringement. In no event shall the
+authors be liable for any claim, damages or other liability arising from the use of this
+software. They are not affiliated with or endorsed by any of the services they connect to, and
+you are responsible for using them in line with those services' terms and the law where you live.
+Nothing in StockVault is financial advice.
