@@ -106,3 +106,21 @@ Locally: Android Studio, or `./gradlew assembleRelease` with JDK 17 and the Andr
 
 Signing works the same as the other apps in this repository: see
 [`clipharbor/README.md`](../clipharbor/README.md#signing).
+
+## License and disclaimer
+
+Copyright © 2026 KKrampis
+
+This app is free software: you can redistribute it and/or modify it under the terms of the GNU
+General Public License as published by the Free Software Foundation, either version 3 of the
+License, or (at your option) any later version. See [LICENSE](LICENSE) for the full text.
+
+**Disclaimer.** This software is provided for educational and hobbyist purposes only. It is
+provided "as is", without warranty of any kind, express or implied, including but not limited
+to the warranties of merchantability and fitness for a particular purpose. In no event shall the
+authors be liable for any claim, damages or other liability arising from its use. You are
+responsible for using it in line with the laws, copyrights and terms of service that apply to
+you and to the content and services you use it with.
+
+Record and upload only broadcasts you're allowed to, and check that each station permits
+its programs to be archived publicly on the Internet Archive.

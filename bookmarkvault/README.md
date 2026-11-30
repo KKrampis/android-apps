@@ -42,3 +42,18 @@ publish a GitHub release tagged `bookmarkvault-v1.0.<run number>`.
 Locally: `cd bookmarkvault && ./gradlew test assembleDebug` (needs JDK 17 and the Android SDK).
 
 Signing uses the same four repository secrets as the other apps; see the top-level README.
+
+## License and disclaimer
+
+Copyright © 2026 KKrampis
+
+This app is free software: you can redistribute it and/or modify it under the terms of the GNU
+General Public License as published by the Free Software Foundation, either version 3 of the
+License, or (at your option) any later version. See [LICENSE](LICENSE) for the full text.
+
+**Disclaimer.** This software is provided for educational and hobbyist purposes only. It is
+provided "as is", without warranty of any kind, express or implied, including but not limited
+to the warranties of merchantability and fitness for a particular purpose. In no event shall the
+authors be liable for any claim, damages or other liability arising from its use. You are
+responsible for using it in line with the laws, copyrights and terms of service that apply to
+you and to the content and services you use it with.
