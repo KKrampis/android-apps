@@ -57,7 +57,7 @@ class ClaudeApi(private val client: OkHttpClient = defaultClient) {
 
     companion object {
         const val BASE = "https://api.anthropic.com/v1"
-        const val DEFAULT_MODEL = "claude-haiku-5-5"
+        const val DEFAULT_MODEL = "claude-sonnet-5-5"
 
         private val defaultClient = OkHttpClient.Builder()
             .connectTimeout(20, TimeUnit.SECONDS)
