@@ -8,7 +8,7 @@ class Settings(context: Context) {
     private val secure = SecureStore(context)
 
     var backend: Backend
-        get() = prefs.getString("backend", null)?.let(Backend::from) ?: Backend.Api
+        get() = prefs.getString("backend", null)?.let(Backend::from) ?: Backend.Termux
         set(v) = prefs.edit().putString("backend", v.id).apply()
 
     var model: String
@@ -20,6 +20,6 @@ class Settings(context: Context) {
         set(v) = secure.put("apiKey", v.trim())
 
     companion object {
-        const val DEFAULT_MODEL = "claude-haiku-5-5"
+        const val DEFAULT_MODEL = "claude-sonnet-5-5"
     }
 }
