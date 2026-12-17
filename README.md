@@ -56,6 +56,13 @@ additions and rebalancing against the S&P 500, and compare portfolios side by si
 similar stocks with Google AI Mode in a private view, or with Claude: through the Claude app
 (share its answer back to save the stocks) or built in with your own API key. Syncs to JSONBin.io.
 
+### MailVault: read your Gmail Takeout export · [`mailvault/`](mailvault/)
+
+Open the Gmail part of a Google Takeout export (the `.mbox` file, or the whole `.zip` or `.tgz`) and read
+it on the phone, offline. Browse All mail and every Gmail label, search the text of every email, read
+formatted emails with their attachments, and follow whole conversations. It has no internet permission,
+so nothing leaves the phone.
+
 ### SpokeMap: NYC and NJ biking with open data · [`spokemap/`](spokemap/)
 
 A bike map for New York City and northern New Jersey built entirely on open data, with
