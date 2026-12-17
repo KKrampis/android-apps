@@ -315,7 +315,8 @@ private fun prepareHtml(mail: ParsedMail): String {
     val head = """<meta name="viewport" content="width=device-width, initial-scale=1">""" +
         "<style>body{margin:12px;word-wrap:break-word;font-family:sans-serif}img{max-width:100%;height:auto}" +
         "pre{white-space:pre-wrap}table{max-width:100%}</style>"
-    return if (Regex("(?i)<head[^>]*>").containsMatchIn(html)) html.replaceFirst(Regex("(?i)<head[^>]*>")) { it.value + head }
+    val headTag = Regex("(?i)<head[^>]*>").find(html)
+    return if (headTag != null) html.substring(0, headTag.range.last + 1) + head + html.substring(headTag.range.last + 1)
     else "<html><head>$head</head><body>$html</body></html>"
 }
 
