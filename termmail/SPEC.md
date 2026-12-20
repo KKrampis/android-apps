@@ -87,11 +87,35 @@ notmuch tag -new        -- tag:new
 Packages: `neomutt notmuch isync msmtp` (all in Termux repos).
 
 Config files pushed via ADB:
-- `~/.mbsyncrc` — Gmail IMAP sync config (uses app password)
+- `~/.mbsyncrc` — Gmail IMAP sync via OAuth2 (`AuthMechs XOAUTH2`)
 - `~/.notmuch-config` — notmuch database config
 - `~/.muttrc` — neomutt config pointing at Maildir + notmuch
-- `~/.msmtprc` — SMTP send config
+- `~/.msmtprc` — SMTP send via OAuth2 (`auth oauthbearer`)
+- `~/.mail/oauth2_token.py` — OAuth2 token helper (no app password needed)
 - `~/.mail/hooks/post-new` — filter rules (executable)
+
+### Gmail OAuth2 setup (one-time, interactive in Termux)
+
+App passwords are no longer supported by Google. Authentication uses OAuth2 via `~/.mail/oauth2_token.py` — a self-contained Python script using Mutt's registered Google OAuth client credentials (public, for personal mail clients).
+
+```bash
+# 1. Install packages
+pkg install -y neomutt notmuch isync msmtp
+
+# 2. One-time OAuth2 authorization — prints a URL, open it in Fennec
+python3 ~/.mail/oauth2_token.py --authorize
+# Google login → Allow → callback to localhost:8080 → token saved
+
+# 3. First sync and index
+mkdir -p ~/Maildir
+mbsync -a           # fetches all mail — takes a few minutes first time
+notmuch new         # indexes + applies filter tags
+
+# 4. Open
+neomutt
+```
+
+After setup, `PassCmd` and `passwordeval` in mbsyncrc/msmtprc call `oauth2_token.py` automatically on every sync — it refreshes the token silently when needed. No user interaction after the initial authorize step.
 
 ## Implementation notes
 
