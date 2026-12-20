@@ -63,6 +63,13 @@ it on the phone, offline. Browse All mail and every Gmail label, search the text
 formatted emails with their attachments, and follow whole conversations. It has no internet permission,
 so nothing leaves the phone.
 
+### BibleTrack: Bible reading tracker · [`bibletrack/`](bibletrack/)
+
+Track your Bible reading by book, chapter and verse, through all 66 books of the Old and New
+Testaments and the Apocrypha, including 3 and 4 Maccabees, 1 and 2 Esdras and Psalm 151. Mark single
+verses, whole chapters or whole books, log a passage read on any day, and see your progress, streak
+and a day-by-day reading log. Back up and restore progress as a file. No internet permission.
+
 ### SpokeMap: NYC and NJ biking with open data · [`spokemap/`](spokemap/)
 
 A bike map for New York City and northern New Jersey built entirely on open data, with
