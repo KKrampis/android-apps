@@ -5,6 +5,7 @@ import io.github.kkrampis.bibletrack.data.Progress
 import io.github.kkrampis.bibletrack.data.Ref
 import io.github.kkrampis.bibletrack.data.Section
 import io.github.kkrampis.bibletrack.data.passageLabel
+import io.github.kkrampis.bibletrack.ui.bookSummary
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -106,5 +107,13 @@ class ProgressTest {
         assertEquals("Genesis 1:1–4:3", q.log[0].label())
         assertEquals("Gen", q.lastBookId)
         assertEquals(4, q.lastChapter)
+    }
+
+    @Test
+    fun bookSummaryHasPercentage() {
+        // Opening a book used to crash: the "%" of the percentage was passed to String.format.
+        assertEquals("0 of 50 chapters · 0 of 1,533 verses · 0%", bookSummary(0, 50, 0, 1533))
+        assertEquals("50 of 50 chapters · 1,533 of 1,533 verses · 100%", bookSummary(50, 50, 1533, 1533))
+        assertEquals("1 of 1 chapters · 12 of 25 verses · 48%", bookSummary(1, 1, 12, 25))
     }
 }
