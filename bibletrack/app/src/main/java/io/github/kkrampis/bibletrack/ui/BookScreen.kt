@@ -96,7 +96,7 @@ fun BookScreen(vm: ReadingViewModel, book: Book, onBack: () -> Unit, openChapter
             item(span = { GridItemSpan(maxLineSpan) }) {
                 Column(Modifier.padding(bottom = 8.dp)) {
                     Text(
-                        "${p.chaptersComplete(book)} of ${book.chapters} chapters · %,d of %,d verses · ${percent(fraction)}".format(read, book.totalVerses),
+                        bookSummary(p.chaptersComplete(book), book.chapters, read, book.totalVerses),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

@@ -277,3 +277,11 @@ fun percent(f: Float): String {
     val pct = f * 100
     return if (pct < 1f) "<1%" else if (pct > 99f) "99%" else "${pct.toInt()}%"
 }
+
+/**
+ * "3 of 50 chapters · 1,234 of 1,533 verses · 80%". The percentage is added after formatting,
+ * because a "%" inside a format string would be read as a format specifier and throw.
+ */
+fun bookSummary(chaptersDone: Int, chapters: Int, versesRead: Int, verses: Int): String =
+    "$chaptersDone of $chapters chapters · " + "%,d of %,d verses".format(versesRead, verses) +
+        " · " + percent(if (verses == 0) 0f else versesRead.toFloat() / verses)
