@@ -4,7 +4,14 @@ import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
 import android.content.pm.ActivityInfo
+import android.graphics.Color as AndroidColor
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.layout.ContentScale
+import coil.compose.AsyncImage
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -26,31 +33,56 @@ fun PlayerSurface(
     fullscreen: Boolean,
     onFullscreenChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
+    audioOnly: Boolean = false,
+    artwork: String? = null,
 ) {
-    AndroidView(
-        factory = { ctx ->
-            PlayerView(ctx).apply {
-                this.player = player
-                setShowNextButton(false)
-                setShowPreviousButton(false)
-                setFullscreenButtonClickListener { onFullscreenChange(it) }
-            }
-        },
-        update = { view ->
-            view.player = player
-            view.setFullscreenButtonState(fullscreen)
-        },
-        modifier = modifier,
-    )
+    Box(modifier) {
+        if (audioOnly) {
+            // Sound-only playback has no picture, so the video's thumbnail shows behind the controls.
+            AsyncImage(
+                model = artwork,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
+        AndroidView(
+            factory = { ctx ->
+                PlayerView(ctx).apply {
+                    this.player = player
+                    setShowNextButton(false)
+                    setShowPreviousButton(false)
+                    setFullscreenButtonClickListener { onFullscreenChange(it) }
+                }
+            },
+            update = { view ->
+                view.player = player
+                view.setFullscreenButtonState(fullscreen)
+                // The full-screen button only shows while a listener is set; there is no picture to enlarge when listening.
+                view.setFullscreenButtonClickListener(if (audioOnly) null else PlayerView.FullscreenButtonClickListener { onFullscreenChange(it) })
+                view.setShutterBackgroundColor(if (audioOnly) AndroidColor.TRANSPARENT else AndroidColor.BLACK)
+                view.setBackgroundColor(if (audioOnly) AndroidColor.TRANSPARENT else AndroidColor.BLACK)
+                // Keep the controls on screen while listening; there is nothing behind them to see.
+                view.controllerShowTimeoutMs = if (audioOnly) 0 else 5000
+                view.controllerHideOnTouch = !audioOnly
+                if (audioOnly) view.showController()
+            },
+            modifier = Modifier.fillMaxSize(),
+        )
+    }
 }
 
-/** Pauses playback when the app goes to the background. */
+/**
+ * Pauses playback when the app goes to the background, unless [enabled] is false
+ * (sound-only playback keeps going with the screen off).
+ */
 @Composable
-fun PauseOnStop(player: Player) {
+fun PauseOnStop(player: Player, enabled: Boolean = true) {
     val owner = LocalLifecycleOwner.current
+    val currentEnabled by rememberUpdatedState(enabled)
     DisposableEffect(owner, player) {
         val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_STOP) player.pause()
+            if (event == Lifecycle.Event.ON_STOP && currentEnabled) player.pause()
         }
         owner.lifecycle.addObserver(observer)
         onDispose { owner.lifecycle.removeObserver(observer) }

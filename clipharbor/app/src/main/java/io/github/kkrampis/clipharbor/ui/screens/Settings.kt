@@ -132,6 +132,26 @@ fun SettingsScreen(onBack: () -> Unit) {
                 Hint("Runs a few seconds after a change, once the phone is online, to every service set up above.")
             }
 
+            Section("Playback") {
+                val prefs = c.mediaPrefs
+                var preferAudio by remember { mutableStateOf(prefs.preferAudio) }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("Audio first", Modifier.weight(1f))
+                    Switch(checked = preferAudio, onCheckedChange = {
+                        preferAudio = it
+                        prefs.preferAudio = it
+                    })
+                }
+                Hint(
+                    if (preferAudio) {
+                        "Videos start as sound only and keep playing with the screen off. Downloads preselect audio (M4A). " +
+                            "Tap Watch video on any video to see the picture."
+                    } else {
+                        "Videos start with picture, and downloads preselect video (MP4)."
+                    },
+                )
+            }
+
             Section("Speech models for transcripts") {
                 val context = LocalContext.current
                 var installed by remember { mutableStateOf(SpeechModels.installed(context)) }

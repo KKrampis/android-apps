@@ -240,7 +240,8 @@ fun LocalPlayerScreen(id: Long, onBack: () -> Unit) {
     val player = remember { ExoPlayer.Builder(context).build().apply { playWhenReady = true } }
     var fullscreen by remember { mutableStateOf(false) }
     DisposableEffect(Unit) { onDispose { player.release() } }
-    PauseOnStop(player)
+    val isAudio = item?.mode == QualityMode.AUDIO.name
+    PauseOnStop(player, enabled = !isAudio)
     FullscreenEffect(fullscreen)
     BackHandler(enabled = fullscreen) { fullscreen = false }
 
@@ -256,7 +257,10 @@ fun LocalPlayerScreen(id: Long, onBack: () -> Unit) {
     val d = item
     if (fullscreen) {
         Box(Modifier.fillMaxSize().background(Color.Black)) {
-            PlayerSurface(player, true, { fullscreen = it }, Modifier.fillMaxSize())
+            PlayerSurface(
+                player, true, { fullscreen = it }, Modifier.fillMaxSize(),
+                audioOnly = isAudio, artwork = item?.thumbnail,
+            )
         }
         return
     }
@@ -266,6 +270,8 @@ fun LocalPlayerScreen(id: Long, onBack: () -> Unit) {
             false,
             { fullscreen = it },
             Modifier.fillMaxWidth().aspectRatio(16f / 9f).background(Color.Black),
+            audioOnly = isAudio,
+            artwork = item?.thumbnail,
         )
         if (d != null) {
             Column(Modifier.padding(16.dp)) {

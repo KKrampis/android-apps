@@ -24,8 +24,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import io.github.kkrampis.clipharbor.container
 import io.github.kkrampis.clipharbor.download.Storage
+import io.github.kkrampis.clipharbor.yt.Quality
 import io.github.kkrampis.clipharbor.yt.QualityOption
 
 @Composable
@@ -36,7 +39,8 @@ fun DownloadDialog(
     onDismiss: () -> Unit,
     onConfirm: (QualityOption, String) -> Unit,
 ) {
-    var selected by remember { mutableStateOf(options.firstOrNull { !it.isAudioOnly && it.height <= 1080 } ?: options.firstOrNull()) }
+    val preferAudio = LocalContext.current.container.mediaPrefs.preferAudio
+    var selected by remember { mutableStateOf(Quality.defaultForDownload(options, preferAudio)) }
     var folder by remember { mutableStateOf(defaultFolder) }
     val suggestions = (listOf(defaultFolder) + existingFolders).filter { it.isNotBlank() }.distinct()
 

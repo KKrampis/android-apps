@@ -4,7 +4,11 @@ An Android app for watching YouTube without signing in.
 
 - **Browse and search** anonymously. No Google account and no API key: pages are read with
   [NewPipeExtractor](https://github.com/TeamNewPipe/NewPipeExtractor).
-- **Play** in the app, with a quality picker and full screen. Open a channel from any video.
+- **Audio first.** Videos start as sound only, with the thumbnail showing and the controls on screen,
+  and keep playing when you switch apps or turn the screen off. Tap **Watch video** to switch to the
+  picture at the same point, or **Audio only** to switch back. Downloads preselect audio (M4A).
+  To make video the default again, turn off *Audio first* under Settings → Playback.
+- **Play** video in the app, with a quality picker and full screen. Open a channel from any video.
 - **Download** a video (up to 1080p, with picture and sound merged into one MP4 on the phone)
   or just its audio (M4A). Each download goes into a folder you choose, which defaults to the
   channel name:
