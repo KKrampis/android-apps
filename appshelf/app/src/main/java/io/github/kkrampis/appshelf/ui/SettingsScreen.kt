@@ -69,7 +69,7 @@ fun SettingsScreen(vm: AppViewModel, settings: UiSettings) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            OutlinedButton(onClick = vm::refresh, modifier = Modifier.padding(top = 8.dp)) { Text("Check now") }
+            OutlinedButton(onClick = vm::checkForUpdates, modifier = Modifier.padding(top = 8.dp)) { Text("Check for updates now") }
 
             SectionTitle("Installing", Modifier.padding(top = 24.dp))
             val allowed = Installer.canInstall(context)

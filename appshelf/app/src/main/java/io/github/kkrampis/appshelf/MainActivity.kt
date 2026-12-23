@@ -1,10 +1,15 @@
 package io.github.kkrampis.appshelf
 
+import android.Manifest
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.foundation.layout.Box
@@ -31,6 +36,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -84,7 +90,20 @@ class MainActivity : ComponentActivity() {
                     if (showUpdatesTick > 0) { tab = 0; openApp = null; filter = Filter.Updates }
                 }
                 // Apps may have been installed or removed while AppShelf was in the background.
-                LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { vm.refreshInstalled() }
+                // and new versions may have been published since the last check.
+                LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { vm.onResume() }
+                // Background update checks are on by default; Android 13+ shows their
+                // notifications only after the user allows it, so ask once on first launch.
+                val notificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
+                LaunchedEffect(Unit) {
+                    if (Build.VERSION.SDK_INT >= 33 && settings.backgroundChecks &&
+                        ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.POST_NOTIFICATIONS) !=
+                        PackageManager.PERMISSION_GRANTED && !vm.store.settings.askedNotifications
+                    ) {
+                        vm.store.settings.askedNotifications = true
+                        notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    }
+                }
                 BackHandler(enabled = openApp != null) { openApp = null }
 
                 val updates = rows.count { it.hasUpdate }
@@ -116,7 +135,7 @@ class MainActivity : ComponentActivity() {
                         } else {
                             when (tab) {
                                 0 -> AppsScreen(
-                                    vm, sources, rows, tasks, loading, filter,
+                                    vm, sources, rows, tasks, loading, settings.lastCheckedAt, filter,
                                     onFilter = { filter = it },
                                     onOpen = { openApp = it },
                                     onSources = { tab = 1 },

@@ -9,7 +9,9 @@ publishes APKs as releases.
 
 - **Apps** lists the apps found in each repository, with the installed version next to the latest
   one. **Install**, **Update** or **Open** each one, or **Update all**. The filter chips show
-  everything, only updates, or only installed apps. Pull down or tap refresh to check again.
+  everything, only updates, or only installed apps. Tap **Check for updates** (or pull down) to
+  check every repository now; it says what it found and when it last checked. Coming back to the
+  app checks again when the last check is more than 5 minutes old.
 - **App page**: latest version, size and date, release notes, every older version (install any of
   them), **Uninstall**, and a link to the release on GitHub.
 - **Sources**: the repositories to read. Paste a link in any form (`https://github.com/owner/repo`,
