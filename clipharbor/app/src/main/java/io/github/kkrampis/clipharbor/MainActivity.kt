@@ -164,6 +164,7 @@ private fun AppNav(sharedUrl: String?, onSharedConsumed: () -> Unit) {
                     onOpen = { nav.openVideo(it.url) },
                     onChannel = { nav.openChannel(it) },
                     onTranscript = { u, t -> nav.openTranscript(u, t) },
+                    onBack = { nav.popBackStack() },
                 )
             }
             composable(
