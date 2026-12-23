@@ -58,7 +58,8 @@ fun PlayerSurface(
             update = { view ->
                 view.player = player
                 view.setFullscreenButtonState(fullscreen)
-                view.setShowFullscreenButton(!audioOnly)
+                // The full-screen button only shows while a listener is set; there is no picture to enlarge when listening.
+                view.setFullscreenButtonClickListener(if (audioOnly) null else PlayerView.FullscreenButtonClickListener { onFullscreenChange(it) })
                 view.setShutterBackgroundColor(if (audioOnly) AndroidColor.TRANSPARENT else AndroidColor.BLACK)
                 view.setBackgroundColor(if (audioOnly) AndroidColor.TRANSPARENT else AndroidColor.BLACK)
                 // Keep the controls on screen while listening; there is nothing behind them to see.
