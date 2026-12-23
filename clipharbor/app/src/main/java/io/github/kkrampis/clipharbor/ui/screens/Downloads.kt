@@ -272,6 +272,7 @@ fun LocalPlayerScreen(id: Long, onBack: () -> Unit) {
             Modifier.fillMaxWidth().aspectRatio(16f / 9f).background(Color.Black),
             audioOnly = isAudio,
             artwork = item?.thumbnail,
+            onBack = onBack,
         )
         if (d != null) {
             Column(Modifier.padding(16.dp)) {

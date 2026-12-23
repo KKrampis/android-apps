@@ -191,6 +191,7 @@ fun WatchScreen(
     onOpen: (VideoItem) -> Unit,
     onChannel: (String) -> Unit,
     onTranscript: (url: String, title: String) -> Unit,
+    onBack: () -> Unit,
 ) {
     val context = LocalContext.current
     val app = context.applicationContext as Application
@@ -249,6 +250,7 @@ fun WatchScreen(
                 .background(Color.Black),
             audioOnly = vm.audioOnly,
             artwork = vm.details?.video?.thumbnail,
+            onBack = onBack,
         )
         val d = vm.details
         val loadError = vm.error

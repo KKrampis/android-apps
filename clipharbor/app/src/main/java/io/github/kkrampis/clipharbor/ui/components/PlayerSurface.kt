@@ -4,14 +4,28 @@ import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
 import android.content.pm.ActivityInfo
-import android.graphics.Color as AndroidColor
+import android.graphics.drawable.Drawable
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.ui.layout.ContentScale
-import coil.compose.AsyncImage
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import coil.imageLoader
+import coil.request.ImageRequest
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -35,17 +49,20 @@ fun PlayerSurface(
     modifier: Modifier = Modifier,
     audioOnly: Boolean = false,
     artwork: String? = null,
+    onBack: (() -> Unit)? = null,
 ) {
-    Box(modifier) {
-        if (audioOnly) {
-            // Sound-only playback has no picture, so the video's thumbnail shows behind the controls.
-            AsyncImage(
-                model = artwork,
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize(),
-            )
+    val context = LocalContext.current
+    // The video's thumbnail, shown by the player itself as artwork while there is no picture.
+    // (A view drawn behind the player doesn't show through its video surface.)
+    var artworkDrawable by remember { mutableStateOf<Drawable?>(null) }
+    LaunchedEffect(artwork) {
+        artworkDrawable = artwork?.let {
+            val request = ImageRequest.Builder(context).data(it).allowHardware(false).build()
+            context.imageLoader.execute(request).drawable
         }
+    }
+
+    Box(modifier) {
         AndroidView(
             factory = { ctx ->
                 PlayerView(ctx).apply {
@@ -59,16 +76,30 @@ fun PlayerSurface(
                 view.player = player
                 view.setFullscreenButtonState(fullscreen)
                 // The full-screen button only shows while a listener is set; there is no picture to enlarge when listening.
-                view.setFullscreenButtonClickListener(if (audioOnly) null else PlayerView.FullscreenButtonClickListener { onFullscreenChange(it) })
-                view.setShutterBackgroundColor(if (audioOnly) AndroidColor.TRANSPARENT else AndroidColor.BLACK)
-                view.setBackgroundColor(if (audioOnly) AndroidColor.TRANSPARENT else AndroidColor.BLACK)
-                // Keep the controls on screen while listening; there is nothing behind them to see.
+                view.setFullscreenButtonClickListener(
+                    if (audioOnly) null else PlayerView.FullscreenButtonClickListener { onFullscreenChange(it) },
+                )
+                view.artworkDisplayMode =
+                    if (audioOnly) PlayerView.ARTWORK_DISPLAY_MODE_FIT else PlayerView.ARTWORK_DISPLAY_MODE_OFF
+                view.defaultArtwork = if (audioOnly) artworkDrawable else null
+                // Keep the controls on screen while listening.
                 view.controllerShowTimeoutMs = if (audioOnly) 0 else 5000
                 view.controllerHideOnTouch = !audioOnly
                 if (audioOnly) view.showController()
             },
             modifier = Modifier.fillMaxSize(),
         )
+        if (onBack != null) {
+            IconButton(
+                onClick = onBack,
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .padding(4.dp)
+                    .background(Color.Black.copy(alpha = 0.45f), CircleShape),
+            ) {
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = Color.White)
+            }
+        }
     }
 }
 
