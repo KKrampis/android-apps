@@ -28,6 +28,11 @@ class Settings(context: Context) {
         get() = prefs.getBoolean("backgroundChecks", true)
         set(v) = prefs.edit().putBoolean("backgroundChecks", v).apply()
 
+    /** Whether AppShelf already asked for permission to post notifications (asked once). */
+    var askedNotifications: Boolean
+        get() = prefs.getBoolean("askedNotifications", false)
+        set(v) = prefs.edit().putBoolean("askedNotifications", v).apply()
+
     var lastCheckedAt: Long
         get() = prefs.getLong("lastCheckedAt", 0L)
         set(v) = prefs.edit().putLong("lastCheckedAt", v).apply()

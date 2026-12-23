@@ -20,10 +20,10 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
@@ -44,6 +44,7 @@ fun AppsScreen(
     rows: List<AppRow>,
     tasks: Map<String, Task>,
     loading: Boolean,
+    lastCheckedAt: Long,
     filter: Filter,
     onFilter: (Filter) -> Unit,
     onOpen: (String) -> Unit,
@@ -61,7 +62,10 @@ fun AppsScreen(
         TopAppBar(
             title = { Text("AppShelf") },
             actions = {
-                IconButton(onClick = vm::refresh, enabled = !loading) { Icon(Icons.Default.Refresh, "Check for updates") }
+                TextButton(onClick = vm::checkForUpdates, enabled = !loading) {
+                    Icon(Icons.Default.Refresh, null, Modifier.padding(end = 4.dp))
+                    Text(if (loading) "Checking…" else "Check for updates")
+                }
             },
         )
         Row(
@@ -84,9 +88,18 @@ fun AppsScreen(
                 }
             }
         }
+        if (lastCheckedAt > 0) {
+            Text(
+                "Last checked " + formatAgo(lastCheckedAt) +
+                    if (updates == 0 && rows.any { it.installed != null }) " · installed apps are up to date" else "",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+            )
+        }
         if (loading && rows.isEmpty()) LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = 8.dp))
 
-        PullToRefreshBox(isRefreshing = loading && rows.isNotEmpty(), onRefresh = vm::refresh, modifier = Modifier.weight(1f)) {
+        PullToRefreshBox(isRefreshing = loading && rows.isNotEmpty(), onRefresh = vm::checkForUpdates, modifier = Modifier.weight(1f)) {
             LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
                 for (state in sources) {
                     val inSource = shown.filter { it.app.source == state.source }

@@ -57,6 +57,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     private val jobs = mutableMapOf<String, Job>()
     private var refreshJob: Job? = null
+    private var loadedAt = 0L
 
     init {
         refresh()
@@ -77,20 +78,49 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         _message.value = text
     }
 
-    /** Reads every repository again (cheap when nothing changed) and matches installed apps. */
-    fun refresh() {
+    /**
+     * Reads every repository again (cheap when nothing changed) and matches installed apps.
+     * With [announce], says what it found ("2 updates available", "Everything is up to date").
+     */
+    fun refresh(announce: Boolean = false) {
         refreshJob?.cancel()
         refreshJob = viewModelScope.launch {
             _loading.value = true
             try {
                 val states = store.load()
                 _sources.value = states
-                _rows.value = store.rows(states)
+                loadedAt = System.currentTimeMillis()
+                val rows = store.rows(states)
+                _rows.value = rows
                 _settings.value = readSettings()
+                if (announce) {
+                    val updates = rows.filter { it.hasUpdate }
+                    val failed = states.count { it.error != null }
+                    _message.value = when {
+                        failed == states.size && states.isNotEmpty() ->
+                            states.firstNotNullOfOrNull { it.error } ?: "Couldn't check for updates."
+                        updates.isEmpty() -> "Everything is up to date."
+                        updates.size == 1 -> "Update available: ${updates[0].app.name} ${updates[0].app.latest.version}."
+                        else -> "${updates.size} updates available."
+                    }
+                }
             } finally {
                 _loading.value = false
             }
         }
+    }
+
+    /** Checks for updates button: reads every repository and says what it found. */
+    fun checkForUpdates() = refresh(announce = true)
+
+    /**
+     * Coming back to the app: Android can keep it in memory for days, so read the repositories
+     * again when the last check is more than a few minutes old, not only the installed versions.
+     */
+    fun onResume() {
+        // This screen's own last read, not the background check's, which doesn't update the screen.
+        val age = System.currentTimeMillis() - loadedAt
+        if (!_loading.value && age > STALE_AFTER_MS) refresh() else refreshInstalled()
     }
 
     /** Only looks at installed versions again, after coming back to the app. */
@@ -181,6 +211,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun clearDownloads() {
         store.clearDownloads()
         _message.value = "Downloaded APKs deleted."
+    }
+
+    private companion object {
+        const val STALE_AFTER_MS = 5 * 60 * 1000L
     }
 
     private fun readSettings() = UiSettings(

@@ -147,3 +147,7 @@ fun SectionTitle(text: String, modifier: Modifier = Modifier) {
         modifier = modifier,
     )
 }
+
+/** "5 minutes ago" from a time in milliseconds. */
+fun formatAgo(millis: Long): String =
+    DateUtils.getRelativeTimeSpanString(millis, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS).toString()
