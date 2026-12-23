@@ -25,7 +25,8 @@ and higher rate limits. Install AppShelf first and it keeps the rest, and itself
 
 ### ClipHarbor: private YouTube browsing · [`clipharbor/`](clipharbor/)
 
-Browse and search YouTube without the app, an account or an API key. Watch with
+Browse and search YouTube without the app, an account or an API key. Audio first: videos
+play and download as sound by default, with one tap to watch the picture. Watch with
 quality selection and full screen, download videos or audio into folders you choose,
 save videos, build playlists, and sync them to GitHub or JSONBin.io. Get a transcript from
 YouTube's captions or with offline speech recognition on the phone, then send it to the

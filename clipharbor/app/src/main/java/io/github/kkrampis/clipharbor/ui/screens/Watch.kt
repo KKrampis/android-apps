@@ -30,9 +30,11 @@ import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.BookmarkBorder
 import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.Headphones
 import androidx.compose.material.icons.filled.HighQuality
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Subtitles
+import androidx.compose.material.icons.filled.Videocam
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
@@ -107,6 +109,9 @@ class WatchViewModel(app: Application, val url: String) : AndroidViewModel(app) 
         private set
     var fullscreen by mutableStateOf(false)
 
+    /** True while playing sound only (the default unless audio first is turned off in Settings). */
+    val audioOnly: Boolean get() = current?.isAudioOnly == true
+
     val isSaved = c.library.isSaved(url).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
 
     val player: ExoPlayer = ExoPlayer.Builder(app)
@@ -135,7 +140,7 @@ class WatchViewModel(app: Application, val url: String) : AndroidViewModel(app) 
                     player.setMediaSource(HlsMediaSource.Factory(dataSource).createMediaSource(MediaItem.fromUri(d.hlsUrl)))
                     player.prepare()
                 } else {
-                    Quality.defaultForPlayback(options)?.let { play(it, 0L) }
+                    Quality.defaultForPlayback(options, c.mediaPrefs.preferAudio)?.let { play(it, 0L) }
                         ?: run { error = "No playable stream was found for this video." }
                 }
             } catch (e: CancellationException) {
@@ -148,6 +153,12 @@ class WatchViewModel(app: Application, val url: String) : AndroidViewModel(app) 
 
     fun selectQuality(o: QualityOption) {
         play(o, player.currentPosition)
+    }
+
+    /** Switches between sound only and video, keeping the position. */
+    fun toggleAudioVideo() {
+        val next = Quality.defaultForPlayback(options, preferAudio = !audioOnly) ?: return
+        if (next != current) play(next, player.currentPosition)
     }
 
     private fun progressive(url: String): MediaSource =
@@ -193,7 +204,7 @@ fun WatchScreen(
     var showPlaylist by remember { mutableStateOf(false) }
     var pendingDownload by remember { mutableStateOf<Pair<QualityOption, String>?>(null) }
 
-    PauseOnStop(vm.player)
+    PauseOnStop(vm.player, enabled = !vm.audioOnly)
     FullscreenEffect(vm.fullscreen)
     BackHandler(enabled = vm.fullscreen) { vm.fullscreen = false }
 
@@ -215,7 +226,10 @@ fun WatchScreen(
                 .fillMaxSize()
                 .background(Color.Black),
         ) {
-            PlayerSurface(vm.player, true, { vm.fullscreen = it }, Modifier.fillMaxSize())
+            PlayerSurface(
+                vm.player, true, { vm.fullscreen = it }, Modifier.fillMaxSize(),
+                audioOnly = vm.audioOnly, artwork = vm.details?.video?.thumbnail,
+            )
         }
         return
     }
@@ -233,6 +247,8 @@ fun WatchScreen(
                 .fillMaxWidth()
                 .aspectRatio(16f / 9f)
                 .background(Color.Black),
+            audioOnly = vm.audioOnly,
+            artwork = vm.details?.video?.thumbnail,
         )
         val d = vm.details
         val loadError = vm.error
@@ -257,6 +273,9 @@ fun WatchScreen(
                         d = d,
                         saved = saved,
                         quality = vm.current?.label,
+                        audioOnly = vm.audioOnly,
+                        canSwitch = vm.options.any { it.isAudioOnly } && vm.options.any { !it.isAudioOnly },
+                        onToggleAudio = { vm.toggleAudioVideo() },
                         error = vm.error,
                         onChannel = { d.video.uploaderUrl?.let(onChannel) },
                         onSave = { vm.toggleSaved() },
@@ -321,6 +340,9 @@ private fun VideoInfo(
     d: StreamDetails,
     saved: Boolean,
     quality: String?,
+    audioOnly: Boolean,
+    canSwitch: Boolean,
+    onToggleAudio: () -> Unit,
     error: String?,
     onChannel: () -> Unit,
     onSave: () -> Unit,
@@ -369,6 +391,21 @@ private fun VideoInfo(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier.padding(top = 12.dp),
         ) {
+            if (!d.isLive && canSwitch) {
+                item {
+                    AssistChip(
+                        onClick = onToggleAudio,
+                        label = { Text(if (audioOnly) "Watch video" else "Audio only") },
+                        leadingIcon = {
+                            Icon(
+                                if (audioOnly) Icons.Default.Videocam else Icons.Default.Headphones,
+                                null,
+                                Modifier.size(AssistChipDefaults.IconSize),
+                            )
+                        },
+                    )
+                }
+            }
             item {
                 AssistChip(
                     onClick = onSave,

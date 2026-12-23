@@ -6,6 +6,7 @@ import android.app.NotificationManager
 import android.content.Context
 import io.github.kkrampis.clipharbor.data.AppDatabase
 import io.github.kkrampis.clipharbor.data.LibraryRepository
+import io.github.kkrampis.clipharbor.data.MediaPrefs
 import io.github.kkrampis.clipharbor.download.DownloadRepository
 import io.github.kkrampis.clipharbor.sync.SyncService
 import io.github.kkrampis.clipharbor.sync.SyncSettings
@@ -68,6 +69,8 @@ class AppContainer(context: Context) {
     val downloads = DownloadRepository(appContext, db)
 
     val transcripts = TranscriptRepository(appContext, db)
+
+    val mediaPrefs = MediaPrefs(appContext)
 }
 
 val Context.container: AppContainer

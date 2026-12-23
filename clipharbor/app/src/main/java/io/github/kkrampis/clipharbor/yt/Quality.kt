@@ -73,10 +73,24 @@ object Quality {
         return (merged + muxed).sortedByDescending { it.height } + audioOnly
     }
 
-    /** What to play first: the best picture up to 720p, which streams well on most connections. */
-    fun defaultForPlayback(options: List<QualityOption>): QualityOption? =
-        options.filter { !it.isAudioOnly && it.height <= 720 }.maxByOrNull { it.height }
-            ?: options.firstOrNull()
+    /**
+     * What to play first. With [preferAudio], the audio stream; otherwise the best picture up to
+     * 720p, which streams well on most connections. Falls back to whatever exists.
+     */
+    fun defaultForPlayback(options: List<QualityOption>, preferAudio: Boolean): QualityOption? {
+        val audio = options.firstOrNull { it.isAudioOnly }
+        val video = options.filter { !it.isAudioOnly && it.height <= 720 }.maxByOrNull { it.height }
+            ?: options.firstOrNull { !it.isAudioOnly }
+        return (if (preferAudio) audio ?: video else video ?: audio) ?: options.firstOrNull()
+    }
+
+    /** What the download dialog preselects: audio, or the best picture up to 1080p. */
+    fun defaultForDownload(options: List<QualityOption>, preferAudio: Boolean): QualityOption? {
+        val audio = options.firstOrNull { it.isAudioOnly }
+        val video = options.firstOrNull { !it.isAudioOnly && it.height <= 1080 }
+            ?: options.firstOrNull { !it.isAudioOnly }
+        return (if (preferAudio) audio ?: video else video ?: audio) ?: options.firstOrNull()
+    }
 
     /** Finds the option a queued download asked for, in a freshly fetched list of streams. */
     fun match(options: List<QualityOption>, mode: String, videoItag: Int, height: Int): QualityOption? {
