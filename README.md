@@ -5,7 +5,8 @@ Each one covers an everyday activity with open data or without the official app:
 biking around NYC and New Jersey with open city data, browsing YouTube privately without
 the YouTube app or an account, keeping bookmarks in sync with Chrome, saving AI search
 answers without signing in to Google, researching stocks and backtesting portfolios
-without a brokerage or finance account, and recording internet radio to the Internet Archive.
+without a brokerage or finance account, reading Gmail and Google Calendar in one app, and
+recording internet radio to the Internet Archive.
 AppShelf, an app store for GitHub releases, installs and updates all of them.
 
 Every app lives in its own top-level folder, has its own README, and has its own GitHub
@@ -56,6 +57,14 @@ in folders inside folders, build portfolios and backtest them with a starting am
 additions and rebalancing against the S&P 500, and compare portfolios side by side. Find
 similar stocks with Google AI Mode in a private view, or with Claude: through the Claude app
 (share its answer back to save the stocks) or built in with your own API key. Syncs to JSONBin.io.
+
+### MailHarbor: Gmail and Google Calendar · [`mailharbor/`](mailharbor/)
+
+Gmail with the same tabs as Gmail's own app (Primary, Promotions, Social, Updates, Forums) and Google
+Calendar beside it, straight from the phone to Google. One-tap filters, full Gmail search, undo send,
+swipe actions, Gmail filters as editable rules, a clean-up screen that unsubscribes and clears out busy
+senders, and invitations you answer inside the email. Remote images and trackers are blocked until you
+allow them. Works with your own free Google Cloud project, and has a sample mailbox to try first.
 
 ### MailVault: read your Gmail Takeout export · [`mailvault/`](mailvault/)
 
