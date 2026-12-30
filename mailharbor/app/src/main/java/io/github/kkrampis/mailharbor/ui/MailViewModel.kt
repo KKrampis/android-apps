@@ -66,6 +66,8 @@ class MailViewModel(app: Application) : AndroidViewModel(app) {
 
     var email by mutableStateOf(settings.email); private set
     val demo get() = settings.demo
+    /** True while the folder drawer is open, when messages would sit on top of it. */
+    var drawerOpen by mutableStateOf(false)
     var signIn by mutableStateOf<NeedsSignIn?>(null)
     var signingIn by mutableStateOf(false); private set
     /** Google's own screen, waiting to be opened by the activity. */

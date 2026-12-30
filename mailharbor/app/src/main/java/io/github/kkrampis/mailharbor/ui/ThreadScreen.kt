@@ -1,5 +1,6 @@
 package io.github.kkrampis.mailharbor.ui
 
+import android.annotation.SuppressLint
 import android.graphics.Color as AndroidColor
 import android.view.ViewGroup
 import android.webkit.WebResourceRequest
@@ -221,6 +222,7 @@ fun UnsubscribeDialog(vm: MailViewModel, how: Unsubscribe, sender: String, close
  * Shows formatted mail with JavaScript off. Remote images also tell the sender when and where the mail
  * was read, so nothing loads from the network until the person asks for it.
  */
+@SuppressLint("ClickableViewAccessibility")
 @Composable
 private fun HtmlBody(html: String, inline: Map<String, String>, images: Boolean) {
     val page = remember(html, inline, images) {
@@ -244,6 +246,10 @@ private fun HtmlBody(html: String, inline: Map<String, String>, images: Boolean)
                     settings.builtInZoomControls = true
                     settings.displayZoomControls = false
                     isVerticalScrollBarEnabled = false
+                    // Focus given on opening would scroll past the header, so it waits for a touch.
+                    isFocusable = false
+                    isFocusableInTouchMode = false
+                    setOnTouchListener { v, _ -> v.isFocusable = true; v.isFocusableInTouchMode = true; false }
                     webViewClient = object : WebViewClient() {
                         override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                             if (request.hasGesture()) view.context.browse(request.url.toString())

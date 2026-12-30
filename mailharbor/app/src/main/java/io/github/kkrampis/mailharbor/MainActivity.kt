@@ -107,7 +107,7 @@ class MainActivity : ComponentActivity() {
                             is Screen.EventDetail -> EventDetailScreen(vm, compose, calendar, screen.event)
                             is Screen.EventEdit -> EventEditScreen(vm, calendar, screen.draft)
                         }
-                        SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().imePadding().padding(bottom = if (screen == Screen.Home) 156.dp else 68.dp))
+                        if (!vm.drawerOpen || screen != Screen.Home) SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().imePadding().padding(bottom = if (screen == Screen.Home) 156.dp else 68.dp))
                     }
                 }
             }

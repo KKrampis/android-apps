@@ -74,6 +74,7 @@ fun HomeScreen(vm: MailViewModel, compose: ComposeViewModel, calendar: CalendarV
     var tab by rememberSaveable { mutableIntStateOf(0) }
     val drawer = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
+    LaunchedEffect(drawer.targetValue) { vm.drawerOpen = drawer.targetValue == DrawerValue.Open }
     BackHandler(enabled = drawer.isOpen) { scope.launch { drawer.close() } }
     BackHandler(enabled = !drawer.isOpen && (tab == 1 || vm.selected.isNotEmpty() || vm.box != Mailbox.PRIMARY)) {
         when {

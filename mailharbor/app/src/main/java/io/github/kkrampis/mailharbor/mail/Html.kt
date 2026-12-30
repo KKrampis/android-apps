@@ -50,13 +50,15 @@ object Html {
      * A page for the WebView. The content security policy allows no scripts, frames or forms, and
      * remote images only when [images] is on; the WebView's own network switch is the second lock.
      */
-    fun page(html: String, images: Boolean, dark: Boolean = false): String {
+    fun page(html: String, images: Boolean): String {
         val img = if (images) "img-src data: https: http:; font-src https: data:; style-src 'unsafe-inline' https:" else "img-src data:; style-src 'unsafe-inline'"
         val head = """<meta http-equiv="Content-Security-Policy" content="default-src 'none'; $img">""" +
             """<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer">""" +
             "<style>body{margin:12px;word-wrap:break-word;overflow-wrap:break-word;font-family:sans-serif}" +
             "img{max-width:100%;height:auto}pre{white-space:pre-wrap}table{max-width:100%}" +
-            "blockquote{margin:8px 0 8px 4px;padding-left:10px;border-left:2px solid #bbb}</style>"
+            "blockquote{margin:8px 0 8px 4px;padding-left:10px;border-left:2px solid #bbb}" +
+            // Blocked images would leave large empty frames; only their descriptions stay.
+            (if (images) "" else "img:not([src^='data:']):not([alt]),img[alt='']:not([src^='data:']){display:none!important}img:not([src^='data:']){max-height:3em}") + "</style>"
         val tag = Regex("(?i)<head(\\s[^>]*)?>").find(html)
         return if (tag != null) html.substring(0, tag.range.last + 1) + head + html.substring(tag.range.last + 1)
         else "<html><head>$head</head><body>$html</body></html>"
