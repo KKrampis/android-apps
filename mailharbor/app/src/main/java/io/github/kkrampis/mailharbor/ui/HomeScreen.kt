@@ -87,7 +87,10 @@ fun HomeScreen(vm: MailViewModel, compose: ComposeViewModel, calendar: CalendarV
     ModalNavigationDrawer(
         drawerState = drawer,
         gesturesEnabled = drawer.isOpen,
-        drawerContent = { Drawer(vm) { scope.launch { drawer.close() } } },
+        drawerContent = {
+            // Closed before another screen opens, so it is not still open on the way back.
+            Drawer(vm, leave = { to -> scope.launch { drawer.snapTo(DrawerValue.Closed); vm.go(to) } }) { scope.launch { drawer.close() } }
+        },
     ) {
         Scaffold(
             topBar = {
@@ -218,7 +221,7 @@ private fun LabelDialog(vm: MailViewModel, ids: Set<String>, current: Set<String
 }
 
 @Composable
-private fun Drawer(vm: MailViewModel, close: () -> Unit) {
+private fun Drawer(vm: MailViewModel, leave: (Screen) -> Unit, close: () -> Unit) {
     ModalDrawerSheet {
         LazyColumn(Modifier.testTag("drawer"), contentPadding = PaddingValues(12.dp)) {
             item {
@@ -248,9 +251,9 @@ private fun Drawer(vm: MailViewModel, close: () -> Unit) {
             }
             item {
                 HorizontalDivider(Modifier.padding(vertical = 8.dp))
-                NavigationDrawerItem({ Text("Clean up senders") }, false, { close(); vm.go(Screen.CleanUp) }, icon = { Icon(Icons.Default.CleaningServices, null) })
-                NavigationDrawerItem({ Text("Rules") }, false, { close(); vm.go(Screen.Rules) }, icon = { Icon(Icons.Default.FilterAlt, null) })
-                NavigationDrawerItem({ Text("Settings") }, false, { close(); vm.go(Screen.Settings) }, icon = { Icon(Icons.Default.Settings, null) })
+                NavigationDrawerItem({ Text("Clean up senders") }, false, { leave(Screen.CleanUp) }, icon = { Icon(Icons.Default.CleaningServices, null) })
+                NavigationDrawerItem({ Text("Rules") }, false, { leave(Screen.Rules) }, icon = { Icon(Icons.Default.FilterAlt, null) })
+                NavigationDrawerItem({ Text("Settings") }, false, { leave(Screen.Settings) }, icon = { Icon(Icons.Default.Settings, null) })
             }
         }
     }
