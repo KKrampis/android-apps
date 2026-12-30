@@ -32,6 +32,11 @@ class SampleMailTest {
     private fun tap(m: SemanticsMatcher) { waitFor(m); rule.onAllNodes(m).onFirst().performClick(); rule.waitForIdle() }
     private fun tap(s: String) = tap(text(s))
     private fun icon(s: String) = tap(hasContentDescription(s))
+    private fun type(field: String, value: String) {
+        val m = hasSetTextAction().and(text(field))
+        waitFor(m)
+        rule.onAllNodes(m).onFirst().performTextInput(value)
+    }
     private fun gone(m: SemanticsMatcher) = rule.waitUntil(15_000) { rule.onAllNodes(m).fetchSemanticsNodes().isEmpty() }
 
     private fun picture(name: String) {
@@ -85,7 +90,7 @@ class SampleMailTest {
         waitFor(text("cabin-confirmation.txt"))
         picture("06-conversation")
         tap(hasText("Reply", substring = true).and(hasClickAction()))
-        rule.onNode(hasSetTextAction().and(text("Write your email"))).performTextInput("See you there!")
+        type("Write your email", "See you there!")
         picture("07-reply")
         icon("Send")
         waitFor(text("Sending"))
@@ -95,13 +100,16 @@ class SampleMailTest {
         picture("08-folders")
         rule.onNode(hasText("Sent").and(hasClickAction())).performScrollTo().performClick()
         waitFor(text("See you there!"), 30_000)
+        icon("Folders and labels")
+        rule.onNode(hasText("Drafts").and(hasClickAction())).performScrollTo().performClick()
+        waitFor(text("No mail in Drafts"))
 
         // Calendar
         tap(hasText("Calendar").and(hasClickAction()))
         waitFor(text("Lunch with Priya"))
         picture("09-calendar")
         icon("New event")
-        rule.onNode(hasSetTextAction().and(text("Title"))).performTextInput("Piano practice")
+        type("Title", "Piano practice")
         picture("10-new-event")
         tap("Save")
         waitFor(text("Piano practice"))
@@ -120,7 +128,7 @@ class SampleMailTest {
         tap("Rules")
         waitFor(text("No rules yet"))
         tap("New rule")
-        rule.onNode(hasSetTextAction().and(hasText("From"))).performTextInput("news@trailhead.example")
+        type("From", "news@trailhead.example")
         tap("Updates")
         picture("12-rule")
         tap("Save")
