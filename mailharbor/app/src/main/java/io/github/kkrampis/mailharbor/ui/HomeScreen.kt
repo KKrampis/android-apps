@@ -29,6 +29,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -219,7 +220,7 @@ private fun LabelDialog(vm: MailViewModel, ids: Set<String>, current: Set<String
 @Composable
 private fun Drawer(vm: MailViewModel, close: () -> Unit) {
     ModalDrawerSheet {
-        LazyColumn(contentPadding = PaddingValues(12.dp)) {
+        LazyColumn(Modifier.testTag("drawer"), contentPadding = PaddingValues(12.dp)) {
             item {
                 Text("MailHarbor", Modifier.padding(start = 16.dp, top = 12.dp), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                 Text(vm.email, Modifier.padding(start = 16.dp, bottom = 12.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

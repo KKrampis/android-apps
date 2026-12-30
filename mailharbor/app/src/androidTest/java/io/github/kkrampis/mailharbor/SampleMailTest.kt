@@ -2,15 +2,17 @@ package io.github.kkrampis.mailharbor
 
 import android.graphics.Bitmap
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
-import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeRight
@@ -36,6 +38,13 @@ class SampleMailTest {
         val m = hasSetTextAction().and(text(field))
         waitFor(m)
         rule.onAllNodes(m).onFirst().performTextInput(value)
+    }
+    private fun folder(name: String) {
+        icon("Folders and labels")
+        val m = hasText(name).and(hasClickAction()).and(hasAnyAncestor(hasTestTag("drawer")))
+        rule.onNode(hasTestTag("drawer")).performScrollToNode(hasText(name))
+        rule.onNode(m).performClick()
+        rule.waitForIdle()
     }
     private fun gone(m: SemanticsMatcher) = rule.waitUntil(15_000) { rule.onAllNodes(m).fetchSemanticsNodes().isEmpty() }
 
@@ -98,10 +107,10 @@ class SampleMailTest {
         Thread.sleep(16_000)
         icon("Folders and labels")
         picture("08-folders")
-        rule.onNode(hasText("Sent").and(hasClickAction())).performScrollTo().performClick()
+        InstrumentationRegistry.getInstrumentation().runOnMainSync { rule.activity.onBackPressedDispatcher.onBackPressed() }
+        folder("Sent")
         waitFor(text("See you there!"), 30_000)
-        icon("Folders and labels")
-        rule.onNode(hasText("Drafts").and(hasClickAction())).performScrollTo().performClick()
+        folder("Drafts")
         waitFor(text("No mail in Drafts"))
 
         // Calendar
@@ -120,13 +129,11 @@ class SampleMailTest {
 
         // Search, rules, clean-up and settings
         tap(hasText("Mail").and(hasClickAction()))
-        icon("Close search".takeIf { rule.onAllNodesWithContentDescription(it).fetchSemanticsNodes().isNotEmpty() } ?: "Folders and labels")
-        tap("Clean up senders")
+        folder("Clean up senders")
         waitFor(text("Trailhead Outfitters"))
         picture("11-clean-up")
         icon("Back")
-        icon("Folders and labels")
-        tap("Rules")
+        folder("Rules")
         waitFor(text("No rules yet"))
         tap("New rule")
         type("From", "news@trailhead.example")
@@ -139,7 +146,7 @@ class SampleMailTest {
         waitFor(text("has:attachment"))
         rule.onNode(hasSetTextAction()).performTextInput("cabin")
         icon("Search")
-        waitFor(text("Booked!").or(text("Cabin weekend plans")).or(text("Cabin")))
+        waitFor(text("Cabin weekend plans").and(hasClickAction()))
         picture("13-search")
     }
 }
