@@ -45,7 +45,7 @@ fun RulesScreen(vm: MailViewModel) {
     var deleting by remember { mutableStateOf<MailRule?>(null) }
     Scaffold(
         topBar = { BackBar("Rules", { vm.back() }) },
-        floatingActionButton = { ExtendedFloatingActionButton(onClick = { vm.go(Screen.RuleEdit(MailRule(null))) }, icon = { Icon(Icons.Default.Add, null) }, text = { Text("New rule") }) },
+        floatingActionButton = { ExtendedFloatingActionButton(onClick = { vm.go(Screen.RuleEdit(MailRule(null))) }, icon = { Icon(Icons.Default.Add, "New rule") }, text = { Text("New rule") }) },
     ) { padding ->
         val rules = vm.rules
         LazyColumn(Modifier.padding(padding).fillMaxSize(), contentPadding = PaddingValues(bottom = 96.dp)) {

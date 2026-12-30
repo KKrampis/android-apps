@@ -112,7 +112,7 @@ fun HomeScreen(vm: MailViewModel, compose: ComposeViewModel, calendar: CalendarV
             floatingActionButton = {
                 if (tab == 0) ExtendedFloatingActionButton(
                     onClick = { compose.start(); vm.go(Screen.Compose) },
-                    icon = { Icon(Icons.Default.Edit, null) }, text = { Text("Compose") },
+                    icon = { Icon(Icons.Default.Edit, "Compose") }, text = { Text("Compose") },
                 ) else FloatingActionButton(onClick = { vm.go(Screen.EventEdit(EventDraft.on(calendar.day))) }) { Icon(Icons.Default.Add, "New event") }
             },
         ) { padding ->
