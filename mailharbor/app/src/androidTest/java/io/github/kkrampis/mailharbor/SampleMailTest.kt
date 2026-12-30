@@ -108,6 +108,7 @@ class SampleMailTest {
         tap(hasText("Calendar").and(hasClickAction()))
         waitFor(text("Lunch with Priya"))
         picture("09-calendar")
+        // Must work while the "Sending" message is still up
         icon("New event")
         type("Title", "Piano practice")
         picture("10-new-event")

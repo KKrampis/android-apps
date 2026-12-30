@@ -50,6 +50,7 @@ import io.github.kkrampis.mailharbor.ui.ThreadScreen
 import io.github.kkrampis.mailharbor.work.Notifications
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.withTimeoutOrNull
 
 class MainActivity : ComponentActivity() {
     private val vm: MailViewModel by viewModels()
@@ -66,10 +67,9 @@ class MainActivity : ComponentActivity() {
                 LaunchedEffect(Unit) {
                     // A newer message replaces the one on screen instead of waiting behind it.
                     vm.notes.receiveAsFlow().collectLatest { note ->
-                        val r = snackbar.showSnackbar(
-                            note.text, note.action, withDismissAction = false,
-                            duration = if (note.action != null) SnackbarDuration.Long else SnackbarDuration.Short,
-                        )
+                        val r = if (note.action == null) snackbar.showSnackbar(note.text) else withTimeoutOrNull(note.seconds * 1000L) {
+                            snackbar.showSnackbar(note.text, note.action, duration = SnackbarDuration.Indefinite)
+                        }
                         if (r == SnackbarResult.ActionPerformed) note.run()
                     }
                 }
@@ -107,7 +107,7 @@ class MainActivity : ComponentActivity() {
                             is Screen.EventDetail -> EventDetailScreen(vm, compose, calendar, screen.event)
                             is Screen.EventEdit -> EventEditScreen(vm, calendar, screen.draft)
                         }
-                        SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().imePadding().padding(bottom = if (screen == Screen.Home) 76.dp else 60.dp))
+                        SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().imePadding().padding(bottom = if (screen == Screen.Home) 156.dp else 68.dp))
                     }
                 }
             }

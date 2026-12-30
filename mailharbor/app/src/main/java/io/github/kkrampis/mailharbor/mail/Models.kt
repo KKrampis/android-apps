@@ -162,7 +162,7 @@ data class Mailbox(val title: String, val query: String, val labelIds: List<Stri
         /** The same tabs as Gmail, in Gmail's order. */
         val TABS = listOf(PRIMARY, PROMOTIONS, SOCIAL, UPDATES, FORUMS)
 
-        val ALL_INBOX = Mailbox("All inboxes", "in:inbox")
+        val ALL_INBOX = Mailbox("Whole inbox", "in:inbox")
         val STARRED = Mailbox("Starred", "", listOf(Labels.STARRED))
         val IMPORTANT = Mailbox("Important", "", listOf(Labels.IMPORTANT))
         val SENT = Mailbox("Sent", "", listOf(Labels.SENT))

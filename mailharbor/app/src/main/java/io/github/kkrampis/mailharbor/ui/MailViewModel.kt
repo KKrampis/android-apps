@@ -48,8 +48,8 @@ import okhttp3.Request
 import java.io.File
 import java.io.IOException
 
-/** A short message at the bottom of the screen, with an optional button. */
-class Note(val text: String, val action: String? = null, val run: () -> Unit = {})
+/** A short message at the bottom of the screen. One with a button stays for [seconds]. */
+class Note(val text: String, val action: String? = null, val seconds: Int = 0, val run: () -> Unit = {})
 
 /** Label changes to one conversation, kept exact so that undo restores what was there. */
 data class LabelChange(val threadId: String, val added: Set<String>, val removed: Set<String>)
@@ -98,7 +98,7 @@ class MailViewModel(app: Application) : AndroidViewModel(app) {
 
     fun go(s: Screen) { screens += s }
     fun back() { if (screens.size > 1) screens.removeAt(screens.lastIndex) }
-    fun note(text: String, action: String? = null, run: () -> Unit = {}) { notes.trySend(Note(text, action, run)) }
+    fun note(text: String, action: String? = null, seconds: Int = 8, run: () -> Unit = {}) { notes.trySend(Note(text, action, seconds, run)) }
 
     /** Runs work and turns failures into something visible. Sign-in problems raise the sign-in banner. */
     fun attempt(onError: ((String) -> Unit)? = null, block: suspend () -> Unit): Job = viewModelScope.launch {

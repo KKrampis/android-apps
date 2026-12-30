@@ -158,10 +158,18 @@ class ComposeViewModel(app: Application) : AndroidViewModel(app) {
             SendWorker.enqueue(getApplication(), id, wait)
             working = false
             vm.back()
-            vm.note("Sending…", if (wait > 0) "Undo" else null) {
-                SendWorker.cancel(getApplication(), id)
-                vm.go(Screen.Compose)
-                vm.note("Sending was stopped. The email is in Drafts.")
+            if (wait == 0) vm.note("Sending…") else vm.note("Sending…", "Undo", wait) {
+                vm.attempt {
+                    if (!withContext(Dispatchers.IO) { SendWorker.cancel(getApplication(), id) }) {
+                        vm.note("Too late, the email was already sent.")
+                    } else if (draftId == id) {
+                        vm.go(Screen.Compose)
+                        vm.note("Sending was stopped. The email is in Drafts.")
+                    } else {
+                        // Another email was started since, so this one is not put back on screen.
+                        vm.note("Sending was stopped. The email is in Drafts.")
+                    }
+                }
             }
         }
     }

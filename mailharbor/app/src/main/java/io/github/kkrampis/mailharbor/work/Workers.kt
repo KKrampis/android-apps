@@ -10,6 +10,7 @@ import androidx.work.ExistingWorkPolicy
 import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
+import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
@@ -103,7 +104,13 @@ class SendWorker(context: Context, params: WorkerParameters) : CoroutineWorker(c
             )
         }
 
-        fun cancel(context: Context, draftId: String) { WorkManager.getInstance(context).cancelUniqueWork(name(draftId)) }
+        /** Stops an email that is still waiting. False when it already went out. Not for the main thread. */
+        fun cancel(context: Context, draftId: String): Boolean {
+            val wm = WorkManager.getInstance(context)
+            val waiting = wm.getWorkInfosForUniqueWork(name(draftId)).get().any { it.state == WorkInfo.State.ENQUEUED }
+            if (waiting) wm.cancelUniqueWork(name(draftId)).result.get()
+            return waiting
+        }
     }
 }
 
