@@ -1,0 +1,136 @@
+package io.github.kkrampis.mailharbor
+
+import android.graphics.Bitmap
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeRight
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.io.File
+
+/** Walks through the app on a device with the sample mailbox, saving a picture of each screen. */
+@RunWith(AndroidJUnit4::class)
+class SampleMailTest {
+    @get:Rule val rule = createAndroidComposeRule<MainActivity>()
+
+    private fun waitFor(m: SemanticsMatcher, millis: Long = 15_000) =
+        rule.waitUntil(millis) { rule.onAllNodes(m).fetchSemanticsNodes().isNotEmpty() }
+    private fun text(s: String) = hasText(s, substring = true)
+    private fun tap(m: SemanticsMatcher) { waitFor(m); rule.onAllNodes(m).onFirst().performClick(); rule.waitForIdle() }
+    private fun tap(s: String) = tap(text(s))
+    private fun icon(s: String) = tap(hasContentDescription(s))
+    private fun gone(m: SemanticsMatcher) = rule.waitUntil(15_000) { rule.onAllNodes(m).fetchSemanticsNodes().isEmpty() }
+
+    private fun picture(name: String) {
+        rule.waitForIdle()
+        Thread.sleep(700)
+        val i = InstrumentationRegistry.getInstrumentation()
+        val dir = File(i.targetContext.getExternalFilesDir(null), "pictures").apply { mkdirs() }
+        i.uiAutomation.takeScreenshot()?.let { b -> File(dir, "$name.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) } }
+    }
+
+    @Test fun walkThrough() {
+        tap("First time?")
+        waitFor(text("SHA-1"))
+        picture("01-setup")
+        rule.onNode(text("Try it with sample mail")).performScrollTo()
+        tap("Try it with sample mail")
+        waitFor(text("Cabin weekend plans"))
+        waitFor(text("Next:").or(text("Team check-in")).or(text("Your hold is ready")))
+        picture("02-primary")
+
+        // Tabs and filters
+        tap("Promotions")
+        waitFor(text("Winter sale"))
+        gone(text("Cabin weekend plans"))
+        picture("03-promotions")
+        tap("Winter sale")
+        waitFor(text("Show images"))
+        waitFor(text("Unsubscribe"))
+        picture("04-formatted")
+        icon("Back")
+
+        // Swiping archives, and undo brings it back
+        waitFor(text("A new roast has landed"))
+        rule.onNode(text("A new roast has landed").and(hasClickAction())).performTouchInput { swipeRight() }
+        gone(text("A new roast has landed"))
+        waitFor(text("Archived"))
+        tap("Undo")
+        waitFor(text("A new roast has landed"))
+
+        // Answering an invitation
+        tap("Primary")
+        tap("Invitation: Sunset ride")
+        waitFor(text("Pier 84"))
+        tap(hasText("Yes"))
+        waitFor(text("Answer sent"))
+        picture("05-invitation")
+        icon("Back")
+
+        // A conversation, a reply and undo-send time
+        tap("Cabin weekend plans")
+        waitFor(text("cabin-confirmation.txt"))
+        picture("06-conversation")
+        tap(hasText("Reply", substring = true).and(hasClickAction()))
+        rule.onNode(hasSetTextAction().and(text("Write your email"))).performTextInput("See you there!")
+        picture("07-reply")
+        icon("Send")
+        waitFor(text("Sending"))
+        icon("Back")
+        Thread.sleep(16_000)
+        icon("Folders and labels")
+        picture("08-folders")
+        rule.onNode(hasText("Sent").and(hasClickAction())).performScrollTo().performClick()
+        waitFor(text("See you there!"), 30_000)
+
+        // Calendar
+        tap(hasText("Calendar").and(hasClickAction()))
+        waitFor(text("Lunch with Priya"))
+        picture("09-calendar")
+        icon("New event")
+        rule.onNode(hasSetTextAction().and(text("Title"))).performTextInput("Piano practice")
+        picture("10-new-event")
+        tap("Save")
+        waitFor(text("Piano practice"))
+        tap("Piano practice")
+        waitFor(text("Open map").or(hasContentDescription("Edit")))
+        icon("Back")
+
+        // Search, rules, clean-up and settings
+        tap(hasText("Mail").and(hasClickAction()))
+        icon("Close search".takeIf { rule.onAllNodesWithContentDescription(it).fetchSemanticsNodes().isNotEmpty() } ?: "Folders and labels")
+        tap("Clean up senders")
+        waitFor(text("Trailhead Outfitters"))
+        picture("11-clean-up")
+        icon("Back")
+        icon("Folders and labels")
+        tap("Rules")
+        waitFor(text("No rules yet"))
+        tap("New rule")
+        rule.onNode(hasSetTextAction().and(hasText("From"))).performTextInput("news@trailhead.example")
+        tap("Updates")
+        picture("12-rule")
+        tap("Save")
+        waitFor(text("Put it in Updates"))
+        icon("Back")
+        tap("Search mail")
+        waitFor(text("has:attachment"))
+        rule.onNode(hasSetTextAction()).performTextInput("cabin")
+        icon("Search")
+        waitFor(text("Booked!").or(text("Cabin weekend plans")).or(text("Cabin")))
+        picture("13-search")
+    }
+}
