@@ -70,6 +70,15 @@ class CalendarTest {
         assertNotNull(EventDraft(startDate = LocalDate.of(2027, 1, 8), endDate = LocalDate.of(2027, 1, 7)).problem())
     }
 
+    @Test fun newEventsStartAtTheNextHour() {
+        val late = java.time.LocalDateTime.of(2026, 12, 31, 22, 40)
+        val d = EventDraft.on(late.toLocalDate(), late)
+        assertEquals(LocalTime.of(23, 0), d.startTime)
+        assertEquals("the end moves to the next day", LocalDate.of(2027, 1, 1), d.endDate)
+        assertNull(d.problem())
+        assertEquals(LocalTime.of(9, 0), EventDraft.on(LocalDate.of(2027, 2, 1), late).startTime)
+    }
+
     @Test fun monthGridIsWholeWeeks() {
         assertEquals(LocalDate.of(2026, 12, 28) to LocalDate.of(2027, 1, 31), CalendarViewModel.grid(YearMonth.of(2027, 1), DayOfWeek.MONDAY))
         assertEquals(LocalDate.of(2026, 12, 27) to LocalDate.of(2027, 2, 6), CalendarViewModel.grid(YearMonth.of(2027, 1), DayOfWeek.SUNDAY))

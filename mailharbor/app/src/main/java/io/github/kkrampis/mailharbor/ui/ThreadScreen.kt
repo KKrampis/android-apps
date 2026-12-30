@@ -68,7 +68,7 @@ fun ThreadScreen(vm: MailViewModel, compose: ComposeViewModel, calendar: Calenda
                             val last = t.messages.last()
                             DropdownMenuItem({ Text("Create event") }, leadingIcon = { Icon(Icons.Default.Event, null) }, onClick = {
                                 menu = false
-                                vm.go(Screen.EventEdit(EventDraft(
+                                vm.go(Screen.EventEdit(EventDraft.on(java.time.LocalDate.now()).copy(
                                     title = t.subject.replace(Regex("^((re|fwd?):\\s*)+", RegexOption.IGNORE_CASE), ""),
                                     description = (last.text ?: last.html?.let(Html::toText)).orEmpty().trim().take(1500),
                                 )))

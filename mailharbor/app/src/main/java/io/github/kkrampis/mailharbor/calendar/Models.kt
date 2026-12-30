@@ -4,11 +4,13 @@ import io.github.kkrampis.mailharbor.mail.objects
 import org.json.JSONArray
 import org.json.JSONObject
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.OffsetDateTime
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
+import java.time.temporal.ChronoUnit
 
 sealed interface EventTime {
     val date: LocalDate
@@ -159,6 +161,13 @@ data class EventDraft(
     }
 
     companion object {
+        /** An empty event on a day: at 9 in the morning, or from the next full hour when the day is today. */
+        fun on(day: LocalDate, now: LocalDateTime = LocalDateTime.now()): EventDraft {
+            val s = if (day == now.toLocalDate()) now.plusHours(1).truncatedTo(ChronoUnit.HOURS) else day.atTime(9, 0)
+            val e = s.plusHours(1)
+            return EventDraft(startDate = s.toLocalDate(), startTime = s.toLocalTime(), endDate = e.toLocalDate(), endTime = e.toLocalTime())
+        }
+
         fun from(e: Event): EventDraft {
             val s = e.start
             val t = e.end

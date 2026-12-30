@@ -25,6 +25,7 @@ import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -88,6 +89,8 @@ class MainActivity : ComponentActivity() {
                     }
                 }
 
+                // Keeps the tab and the place in the list while another screen is on top.
+                val homeState = rememberSaveableStateHolder()
                 Surface(Modifier.fillMaxSize()) {
                     Box {
                         val screen = vm.screens.last()
@@ -96,7 +99,7 @@ class MainActivity : ComponentActivity() {
                             vm.back()
                         }
                         if (vm.email.isEmpty()) SetupScreen(vm) else when (screen) {
-                            Screen.Home -> HomeScreen(vm, compose, calendar)
+                            Screen.Home -> homeState.SaveableStateProvider("home") { HomeScreen(vm, compose, calendar) }
                             is Screen.Thread -> ThreadScreen(vm, compose, calendar, screen.id)
                             Screen.Compose -> ComposeScreen(vm, compose)
                             Screen.Search -> SearchScreen(vm)

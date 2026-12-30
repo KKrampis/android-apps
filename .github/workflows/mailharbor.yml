@@ -116,7 +116,7 @@ jobs:
 
   # Walks through the app on an emulator with the sample mailbox, and keeps pictures of each screen.
   screens:
-    if: github.event_name != 'schedule' && github.ref != 'refs/heads/main'
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     defaults:
       run:

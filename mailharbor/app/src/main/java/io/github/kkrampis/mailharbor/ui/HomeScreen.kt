@@ -109,7 +109,7 @@ fun HomeScreen(vm: MailViewModel, compose: ComposeViewModel, calendar: CalendarV
                 if (tab == 0) ExtendedFloatingActionButton(
                     onClick = { compose.start(); vm.go(Screen.Compose) },
                     icon = { Icon(Icons.Default.Edit, null) }, text = { Text("Compose") },
-                ) else FloatingActionButton(onClick = { vm.go(Screen.EventEdit(EventDraft(startDate = calendar.day))) }) { Icon(Icons.Default.Add, "New event") }
+                ) else FloatingActionButton(onClick = { vm.go(Screen.EventEdit(EventDraft.on(calendar.day))) }) { Icon(Icons.Default.Add, "New event") }
             },
         ) { padding ->
             Box(Modifier.padding(padding).fillMaxSize()) {
@@ -292,7 +292,10 @@ private fun MailList(vm: MailViewModel, calendar: CalendarViewModel) {
             val state = rememberLazyListState()
             val nearEnd by remember { derivedStateOf { (state.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0) >= state.layoutInfo.totalItemsCount - 6 } }
             LaunchedEffect(nearEnd, vm.next, vm.loading) { if (nearEnd && vm.next != null) vm.more() }
-            LaunchedEffect(vm.box, vm.filters) { state.scrollToItem(0) }
+            // A new view starts at the top; coming back from an email does not move the list.
+            val view = vm.box.key + vm.filters
+            var shown by rememberSaveable { mutableStateOf(view) }
+            LaunchedEffect(view) { if (shown != view) { shown = view; state.scrollToItem(0) } }
             LazyColumn(Modifier.fillMaxSize(), state, contentPadding = PaddingValues(bottom = 96.dp)) {
                 if (vm.demo) item(key = "demo") {
                     Banner("This is sample mail. Nothing here is real or leaves the phone.", "Leave") { vm.signOut() }
