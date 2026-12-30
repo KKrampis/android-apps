@@ -28,25 +28,31 @@ import java.io.File
 class SampleMailTest {
     @get:Rule val rule = createAndroidComposeRule<MainActivity>()
 
+    // The test library matches nodes on the test's own thread, which Compose refuses while the app is
+    // drawing on the main thread. Matching on the main thread keeps the two from colliding.
+    private fun onMain(m: SemanticsMatcher) = SemanticsMatcher(m.description) { node -> rule.runOnUiThread { m.matches(node) } }
+    private fun onNode(m: SemanticsMatcher) = rule.onNode(onMain(m))
+    private fun onAllNodes(m: SemanticsMatcher) = rule.onAllNodes(onMain(m))
+
     private fun waitFor(m: SemanticsMatcher, millis: Long = 15_000) =
-        rule.waitUntil(millis) { rule.onAllNodes(m).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(millis) { onAllNodes(m).fetchSemanticsNodes().isNotEmpty() }
     private fun text(s: String) = hasText(s, substring = true)
-    private fun tap(m: SemanticsMatcher) { waitFor(m); rule.onAllNodes(m).onFirst().performClick(); rule.waitForIdle() }
+    private fun tap(m: SemanticsMatcher) { waitFor(m); onAllNodes(m).onFirst().performClick(); rule.waitForIdle() }
     private fun tap(s: String) = tap(text(s))
     private fun icon(s: String) = tap(hasContentDescription(s))
     private fun type(field: String, value: String) {
         val m = hasSetTextAction().and(text(field))
         waitFor(m)
-        rule.onAllNodes(m).onFirst().performTextInput(value)
+        onAllNodes(m).onFirst().performTextInput(value)
     }
     private fun folder(name: String) {
         icon("Folders and labels")
         val m = hasText(name).and(hasClickAction()).and(hasAnyAncestor(hasTestTag("drawer")))
-        rule.onNode(hasTestTag("drawer")).performScrollToNode(hasText(name))
-        rule.onNode(m).performClick()
+        onNode(hasTestTag("drawer")).performScrollToNode(hasText(name))
+        onNode(m).performClick()
         rule.waitForIdle()
     }
-    private fun gone(m: SemanticsMatcher) = rule.waitUntil(15_000) { rule.onAllNodes(m).fetchSemanticsNodes().isEmpty() }
+    private fun gone(m: SemanticsMatcher) = rule.waitUntil(15_000) { onAllNodes(m).fetchSemanticsNodes().isEmpty() }
 
     private fun picture(name: String) {
         rule.waitForIdle()
@@ -60,7 +66,7 @@ class SampleMailTest {
         tap("First time?")
         waitFor(text("SHA-1"))
         picture("01-setup")
-        rule.onNode(text("Try it with sample mail")).performScrollTo()
+        onNode(text("Try it with sample mail")).performScrollTo()
         tap("Try it with sample mail")
         waitFor(text("Cabin weekend plans"))
         waitFor(text("Next:").or(text("Team check-in")).or(text("Your hold is ready")))
@@ -79,7 +85,7 @@ class SampleMailTest {
 
         // Swiping archives, and undo brings it back
         waitFor(text("A new roast has landed"))
-        rule.onNode(text("A new roast has landed").and(hasClickAction())).performTouchInput { swipeRight() }
+        onNode(text("A new roast has landed").and(hasClickAction())).performTouchInput { swipeRight() }
         gone(text("A new roast has landed"))
         waitFor(text("Archived"))
         tap("Undo")
@@ -137,14 +143,14 @@ class SampleMailTest {
         waitFor(text("No rules yet"))
         icon("New rule")
         type("From", "news@trailhead.example")
-        rule.onNode(hasText("Updates").and(hasClickAction())).performScrollTo().performClick()
+        onNode(hasText("Updates").and(hasClickAction())).performScrollTo().performClick()
         picture("12-rule")
         tap("Save")
         waitFor(text("Put it in Updates"))
         icon("Back")
         tap("Search mail")
         waitFor(text("has:attachment"))
-        rule.onNode(hasSetTextAction()).performTextInput("cabin")
+        onNode(hasSetTextAction()).performTextInput("cabin")
         icon("Search")
         waitFor(text("Cabin weekend plans").and(hasClickAction()))
         picture("13-search")
