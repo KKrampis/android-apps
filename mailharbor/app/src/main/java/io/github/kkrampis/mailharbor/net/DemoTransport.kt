@@ -94,7 +94,8 @@ class DemoTransport(private val today: LocalDate = LocalDate.now(), private val 
             "drafts" -> when {
                 p.size == 1 -> JSONObject().put("drafts", JSONArray(drafts.map { JSONObject().put("id", it.key).put("message", JSONObject().put("id", it.value)) }))
                 p[1] == "send" -> {
-                    val m = mails.first { it.id == drafts.remove(body.getString("id")) }
+                    val id = drafts.remove(body.getString("id")) ?: throw NoSuchElementException()
+                    val m = mails.first { it.id == id }
                     m.labels -= "DRAFT"; m.labels += "SENT"
                     history++
                     ok
