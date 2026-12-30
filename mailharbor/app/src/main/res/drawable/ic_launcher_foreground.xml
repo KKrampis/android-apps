@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- An envelope floating on a wave. -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M34,34 L74,34 Q77,34 77,37 L77,60 Q77,63 74,63 L34,63 Q31,63 31,60 L31,37 Q31,34 34,34 Z" />
+    <path
+        android:strokeColor="#FF1A73E8"
+        android:strokeWidth="4"
+        android:strokeLineJoin="round"
+        android:pathData="M32,37 L54,52 L76,37" />
+    <path
+        android:strokeColor="#FF5CC8E8"
+        android:strokeWidth="4.5"
+        android:strokeLineCap="round"
+        android:pathData="M29,74 Q35.25,68 41.5,74 T54,74 T66.5,74 T79,74" />
+</vector>
