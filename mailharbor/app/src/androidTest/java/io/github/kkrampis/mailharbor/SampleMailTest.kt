@@ -113,9 +113,9 @@ class SampleMailTest {
         type("Title", "Piano practice")
         picture("10-new-event")
         tap("Save")
-        waitFor(text("Piano practice"))
+        waitFor(text("Event created"))
         tap("Piano practice")
-        waitFor(text("Open map").or(hasContentDescription("Edit")))
+        waitFor(hasContentDescription("Edit"))
         icon("Back")
 
         // Search, rules, clean-up and settings
